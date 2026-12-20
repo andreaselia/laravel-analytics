@@ -293,4 +293,63 @@ class AgentTest extends TestCase
             $this->assertFalse($agent->isRobot(), $ua);
         }
     }
+
+    #[Test]
+    public function device_types()
+    {
+        $agent = new Agent();
+
+        foreach ($this->desktops as $ua) {
+            $agent->setUserAgent($ua);
+            $this->assertSame('desktop', $agent->deviceType(), $ua);
+        }
+
+        foreach ($this->phones as $ua) {
+            $agent->setUserAgent($ua);
+            $this->assertSame('phone', $agent->deviceType(), $ua);
+        }
+
+        foreach ($this->robots as $ua => $robot) {
+            $agent->setUserAgent($ua);
+            $this->assertSame('robot', $agent->deviceType(), $ua);
+        }
+
+        $agent->setUserAgent('Mozilla/5.0 (iPad; CPU OS 6_0 like Mac OS X) AppleWebKit/536.26 (KHTML, like Gecko) Version/6.0 Mobile/10A5355d Safari/8536.25');
+        $this->assertSame('tablet', $agent->deviceType());
+    }
+
+    #[Test]
+    public function without_a_user_agent_nothing_is_detected()
+    {
+        $agent = new Agent(null, ['autoInitOfHttpHeaders' => false]);
+
+        $this->assertFalse($agent->isMobile());
+        $this->assertFalse($agent->isTablet());
+        $this->assertFalse($agent->isPhone());
+        $this->assertFalse($agent->isRobot());
+        $this->assertTrue($agent->isDesktop());
+        $this->assertSame('desktop', $agent->deviceType());
+        $this->assertFalse($agent->browser());
+        $this->assertFalse($agent->platform());
+        $this->assertFalse($agent->device());
+        $this->assertFalse($agent->isChrome());
+        $this->assertFalse($agent->is('Chrome'));
+        $this->assertFalse($agent->version('Chrome'));
+        $this->assertFalse($agent->version($agent->browser()));
+    }
+
+    #[Test]
+    public function cloudfront_headers_decide_the_device()
+    {
+        $agent = new Agent();
+        $agent->setHttpHeaders([
+            'HTTP_USER_AGENT' => 'Amazon CloudFront',
+            'HTTP_CLOUDFRONT_IS_DESKTOP_VIEWER' => 'false',
+            'HTTP_CLOUDFRONT_IS_MOBILE_VIEWER' => 'true',
+        ]);
+
+        $this->assertFalse($agent->isDesktop());
+        $this->assertTrue($agent->isMobile());
+        $this->assertSame('phone', $agent->deviceType());
+    }
 }

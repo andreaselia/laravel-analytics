@@ -50,11 +50,13 @@ class Analytics
             }
         }
 
+        // Mobile Detect also derives the user agent from the headers, so the explicit one goes last.
         $agent = new Agent();
-        if ($userAgent = $request->headers->get('user-agent')) {
+        $agent->setHttpHeaders($request->server->all());
+
+        if ($userAgent = $request->userAgent()) {
             $agent->setUserAgent($userAgent);
         }
-        $agent->setHttpHeaders($request->server->all());
 
         if (config('analytics.ignoreRobots', false) && $agent->isRobot()) {
             return;

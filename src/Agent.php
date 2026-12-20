@@ -2,19 +2,18 @@
 
 namespace AndreasElia\Analytics;
 
-use BadMethodCallException;
+use Detection\MobileDetect;
 use Jaybizzle\CrawlerDetect\CrawlerDetect;
-use Mobile_Detect;
 
-class Agent extends Mobile_Detect
+class Agent extends MobileDetect
 {
-    /** @var array */
-    protected static $desktopDevices = [
+    /** @var array<string, string> */
+    protected static array $desktopDevices = [
         'Macintosh' => 'Macintosh',
     ];
 
-    /** @var array */
-    protected static $additionalOperatingSystems = [
+    /** @var array<string, string> */
+    protected static array $additionalOperatingSystems = [
         'Windows' => 'Windows',
         'Windows NT' => 'Windows NT',
         'OS X' => 'Mac OS X',
@@ -26,8 +25,8 @@ class Agent extends Mobile_Detect
         'ChromeOS' => 'CrOS',
     ];
 
-    /** @var array */
-    protected static $additionalBrowsers = [
+    /** @var array<string, string> */
+    protected static array $additionalBrowsers = [
         'Opera Mini' => 'Opera Mini',
         'Opera' => 'Opera|OPR',
         'Edge' => 'Edge|Edg',
@@ -43,8 +42,8 @@ class Agent extends Mobile_Detect
         'WeChat' => 'MicroMessenger',
     ];
 
-    /** @var array */
-    protected static $additionalProperties = [
+    /** @var array<string, string|array<int, string>> */
+    protected static array $additionalProperties = [
         // Operating systems
         'Windows' => 'Windows NT [VER]',
         'Windows NT' => 'Windows NT [VER]',
@@ -64,95 +63,67 @@ class Agent extends Mobile_Detect
         'Coc Coc' => 'coc_coc_browser/[VER]',
     ];
 
-    /** @var CrawlerDetect */
-    protected static $crawlerDetect;
+    /** @var array<string, string|array<int, string>>|null */
+    protected static ?array $extendedRules = null;
 
-    /** @return array */
-    public static function getDetectionRulesExtended()
+    protected static ?CrawlerDetect $crawlerDetect = null;
+
+    /**
+     * Every detection rule, including the desktop devices, operating systems and browsers
+     * this class adds on top of Mobile Detect's mobile-only rules. Used by is() and the
+     * magic isXxx() methods. isMobile() and isTablet() keep using Mobile Detect's getRules().
+     */
+    public static function getDetectionRulesExtended(): array
     {
-        static $rules;
-
-        if (! $rules) {
-            $rules = static::mergeRules(
-                static::$desktopDevices, // NEW
-                static::$phoneDevices,
-                static::$tabletDevices,
-                static::$operatingSystems,
-                static::$additionalOperatingSystems, // NEW
-                static::$browsers,
-                static::$additionalBrowsers, // NEW
-                static::$utilities
-            );
-        }
-
-        return $rules;
-    }
-
-    public function getRules()
-    {
-        if ($this->detectionType === static::DETECTION_TYPE_EXTENDED) {
-            return static::getDetectionRulesExtended();
-        }
-
-        return static::getMobileDetectionRules();
-    }
-
-    /** @return CrawlerDetect */
-    public function getCrawlerDetect()
-    {
-        if (static::$crawlerDetect === null) {
-            static::$crawlerDetect = new CrawlerDetect();
-        }
-
-        return static::$crawlerDetect;
-    }
-
-    public static function getBrowsers()
-    {
-        return static::mergeRules(
+        return static::$extendedRules ??= static::mergeRules(
+            static::$desktopDevices,
+            static::$phoneDevices,
+            static::$tabletDevices,
+            static::$operatingSystems,
+            static::$additionalOperatingSystems,
+            static::$browsers,
             static::$additionalBrowsers,
-            static::$browsers
         );
     }
 
-    public static function getOperatingSystems()
+    public function getCrawlerDetect(): CrawlerDetect
     {
-        return static::mergeRules(
-            static::$operatingSystems,
-            static::$additionalOperatingSystems
-        );
+        return static::$crawlerDetect ??= new CrawlerDetect;
     }
 
-    public static function getPlatforms()
+    public static function getBrowsers(): array
     {
-        return static::mergeRules(
-            static::$operatingSystems,
-            static::$additionalOperatingSystems
-        );
+        return static::mergeRules(static::$additionalBrowsers, static::$browsers);
     }
 
-    public static function getDesktopDevices()
+    public static function getOperatingSystems(): array
+    {
+        return static::mergeRules(static::$operatingSystems, static::$additionalOperatingSystems);
+    }
+
+    public static function getPlatforms(): array
+    {
+        return static::getOperatingSystems();
+    }
+
+    public static function getDesktopDevices(): array
     {
         return static::$desktopDevices;
     }
 
-    public static function getProperties()
+    public static function getProperties(): array
     {
-        return static::mergeRules(
-            static::$additionalProperties,
-            static::$properties
-        );
+        return static::mergeRules(static::$additionalProperties, static::$properties);
     }
 
     /**
-     * @param  string  $acceptLanguage
-     * @return array
+     * The languages of the Accept-Language header, most preferred first.
+     *
+     * @return array<int, string>
      */
-    public function languages($acceptLanguage = null)
+    public function languages(?string $acceptLanguage = null): array
     {
-        if ($acceptLanguage === null) {
-            $acceptLanguage = $this->getHttpHeader('HTTP_ACCEPT_LANGUAGE');
-        }
+        $acceptLanguage ??= $this->getHttpHeader('HTTP_ACCEPT_LANGUAGE');
 
         if (! $acceptLanguage) {
             return [];
@@ -160,7 +131,6 @@ class Agent extends Mobile_Detect
 
         $languages = [];
 
-        // Parse accept language string.
         foreach (explode(',', $acceptLanguage) as $piece) {
             $parts = explode(';', $piece);
             $language = strtolower($parts[0]);
@@ -169,173 +139,146 @@ class Agent extends Mobile_Detect
             $languages[$language] = $priority;
         }
 
-        // Sort languages by priority.
         arsort($languages);
 
         return array_keys($languages);
     }
 
-    /**
-     * @param  array  $rules
-     * @param  string|null  $userAgent
-     * @return string|bool
-     */
-    protected function findDetectionRulesAgainstUA(array $rules, $userAgent = null)
-    {
-        // Loop given rules
-        foreach ($rules as $key => $regex) {
-            if (empty($regex)) {
-                continue;
-            }
-
-            // Check match
-            if ($this->match($regex, $userAgent)) {
-                return $key ?: reset($this->matchesArray);
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @param  string|null  $userAgent
-     * @return string|bool
-     */
-    public function browser($userAgent = null)
+    public function browser(?string $userAgent = null): string|false
     {
         return $this->findDetectionRulesAgainstUA(static::getBrowsers(), $userAgent);
     }
 
-    /**
-     * @param  string|null  $userAgent
-     * @return string|bool
-     */
-    public function platform($userAgent = null)
+    public function platform(?string $userAgent = null): string|false
     {
         return $this->findDetectionRulesAgainstUA(static::getPlatforms(), $userAgent);
     }
 
-    /**
-     * @param  string|null  $userAgent
-     * @return string|bool
-     */
-    public function device($userAgent = null)
+    public function device(?string $userAgent = null): string|false
     {
         $rules = static::mergeRules(
             static::getDesktopDevices(),
             static::getPhoneDevices(),
             static::getTabletDevices(),
-            static::getUtilities()
         );
 
         return $this->findDetectionRulesAgainstUA($rules, $userAgent);
     }
 
-    /**
-     * @param  string|null  $userAgent  deprecated
-     * @param  array  $httpHeaders  deprecated
-     * @return bool
-     */
-    public function isDesktop($userAgent = null, $httpHeaders = null)
+    public function isDesktop(): bool
     {
-        // Check specifically for cloudfront headers if the useragent === 'Amazon CloudFront'
+        // Amazon CloudFront replaces the user agent, but says what the viewer is in a header.
         if ($this->getUserAgent() === 'Amazon CloudFront') {
-            $cfHeaders = $this->getCfHeaders();
+            $isDesktop = $this->getHttpHeader('HTTP_CLOUDFRONT_IS_DESKTOP_VIEWER');
 
-            if (array_key_exists('HTTP_CLOUDFRONT_IS_DESKTOP_VIEWER', $cfHeaders)) {
-                return $cfHeaders['HTTP_CLOUDFRONT_IS_DESKTOP_VIEWER'] === 'true';
+            if ($isDesktop !== null) {
+                return $isDesktop === 'true';
             }
         }
 
-        return ! $this->isMobile($userAgent, $httpHeaders) && ! $this->isTablet($userAgent, $httpHeaders) && ! $this->isRobot($userAgent);
+        return ! $this->isMobile() && ! $this->isTablet() && ! $this->isRobot();
     }
 
-    /**
-     * @param  string|null  $userAgent  deprecated
-     * @param  array  $httpHeaders  deprecated
-     * @return bool
-     */
-    public function isPhone($userAgent = null, $httpHeaders = null)
+    public function isPhone(): bool
     {
-        return $this->isMobile($userAgent, $httpHeaders) && ! $this->isTablet($userAgent, $httpHeaders);
+        return $this->isMobile() && ! $this->isTablet();
     }
 
-    /**
-     * @param  string|null  $userAgent
-     * @return string|bool
-     */
-    public function robot($userAgent = null)
+    public function robot(?string $userAgent = null): string|false
     {
-        if ($this->getCrawlerDetect()->isCrawler($userAgent ?: $this->userAgent)) {
+        if ($this->isRobot($userAgent)) {
             return ucfirst($this->getCrawlerDetect()->getMatches());
         }
 
         return false;
     }
 
-    /**
-     * @param  string|null  $userAgent
-     * @return bool
-     */
-    public function isRobot($userAgent = null)
+    public function isRobot(?string $userAgent = null): bool
     {
-        return $this->getCrawlerDetect()->isCrawler($userAgent ?: $this->userAgent);
+        return $this->getCrawlerDetect()->isCrawler($userAgent ?? $this->getUserAgent());
     }
 
-    /**
-     * @param  null  $userAgent
-     * @param  null  $httpHeaders
-     * @return string
-     */
-    public function deviceType($userAgent = null, $httpHeaders = null)
+    public function deviceType(): string
     {
-        if ($this->isDesktop($userAgent, $httpHeaders)) {
+        if ($this->isDesktop()) {
             return 'desktop';
-        } elseif ($this->isPhone($userAgent, $httpHeaders)) {
+        }
+
+        if ($this->isPhone()) {
             return 'phone';
-        } elseif ($this->isTablet($userAgent, $httpHeaders)) {
+        }
+
+        if ($this->isTablet()) {
             return 'tablet';
-        } elseif ($this->isRobot($userAgent)) {
+        }
+
+        if ($this->isRobot()) {
             return 'robot';
         }
 
         return 'other';
     }
 
-    public function version($propertyName, $type = self::VERSION_TYPE_STRING)
+    /*
+     * Mobile Detect 4 throws when no user agent has been set. A request without one is
+     * simply nothing in particular here, so the checks below answer false instead.
+     */
+
+    public function isMobile(): bool
     {
-        if (empty($propertyName)) {
+        return $this->hasUserAgent() && parent::isMobile();
+    }
+
+    public function isTablet(): bool
+    {
+        return $this->hasUserAgent() && parent::isTablet();
+    }
+
+    public function is(string $ruleName): bool
+    {
+        return $this->hasUserAgent() && parent::is($ruleName);
+    }
+
+    /**
+     * Also accepts false, so the result of browser() or platform() can be passed straight in.
+     */
+    public function version(string|false $propertyName, string $type = self::VERSION_TYPE_STRING): string|float|bool
+    {
+        if ($propertyName === false) {
             return false;
         }
 
-        // set the $type to the default if we don't recognize the type
-        if ($type !== self::VERSION_TYPE_STRING && $type !== self::VERSION_TYPE_FLOAT) {
-            $type = self::VERSION_TYPE_STRING;
+        return parent::version($propertyName, $type);
+    }
+
+    /**
+     * Mobile Detect resolves is() and the magic isXxx() methods through this method, so
+     * matching against the extended rules here teaches them the desktop platforms and browsers.
+     */
+    protected function matchUserAgentWithRule(string $ruleName): bool
+    {
+        $rules = array_change_key_case(static::getDetectionRulesExtended());
+
+        $regex = $rules[strtolower($ruleName)] ?? null;
+
+        if (empty($regex)) {
+            return false;
         }
 
-        $properties = self::getProperties();
+        return $this->match($this->regex($regex), $this->getUserAgent() ?? '');
+    }
 
-        // Check if the property exists in the properties array.
-        if (true === isset($properties[$propertyName])) {
-            // Prepare the pattern to be matched.
-            // Make sure we always deal with an array (string is converted).
-            $properties[$propertyName] = (array) $properties[$propertyName];
+    protected function findDetectionRulesAgainstUA(array $rules, ?string $userAgent = null): string|false
+    {
+        $userAgent ??= $this->getUserAgent() ?? '';
 
-            foreach ($properties[$propertyName] as $propertyMatchString) {
-                if (is_array($propertyMatchString)) {
-                    $propertyMatchString = implode('|', $propertyMatchString);
-                }
+        foreach ($rules as $key => $regex) {
+            if (empty($regex)) {
+                continue;
+            }
 
-                $propertyPattern = str_replace('[VER]', self::VER, $propertyMatchString);
-
-                // Identify and extract the version.
-                preg_match(sprintf('#%s#is', $propertyPattern), $this->userAgent, $match);
-
-                if (false === empty($match[1])) {
-                    $version = ($type === self::VERSION_TYPE_FLOAT ? $this->prepareVersionNo($match[1]) : $match[1]);
-
-                    return $version;
-                }
+            if ($this->match($this->regex($regex), $userAgent)) {
+                return (string) $key;
             }
         }
 
@@ -343,10 +286,17 @@ class Agent extends Mobile_Detect
     }
 
     /**
-     * @param  array  $all
-     * @return array
+     * @param  string|array<int, string>  $regex
      */
-    protected static function mergeRules(...$all)
+    protected function regex(string|array $regex): string
+    {
+        return is_array($regex) ? implode('|', $regex) : $regex;
+    }
+
+    /**
+     * Merge rule sets. A key present in more than one set keeps every regex, as a flat list.
+     */
+    protected static function mergeRules(array ...$all): array
     {
         $merged = [];
 
@@ -354,29 +304,12 @@ class Agent extends Mobile_Detect
             foreach ($rules as $key => $value) {
                 if (empty($merged[$key])) {
                     $merged[$key] = $value;
-                } elseif (is_array($merged[$key])) {
-                    $merged[$key][] = $value;
                 } else {
-                    $merged[$key] .= '|'.$value;
+                    $merged[$key] = array_merge((array) $merged[$key], (array) $value);
                 }
             }
         }
 
         return $merged;
-    }
-
-    /** @inheritdoc */
-    public function __call($name, $arguments)
-    {
-        // Make sure the name starts with 'is', otherwise
-        if (strpos($name, 'is') !== 0) {
-            throw new BadMethodCallException("No such method exists: $name");
-        }
-
-        $this->setDetectionType(self::DETECTION_TYPE_EXTENDED);
-
-        $key = substr($name, 2);
-
-        return $this->matchUAAgainstKey($key);
     }
 }
