@@ -58,7 +58,7 @@ class Agent extends MobileDetect
         'Netscape' => 'Netscape/[VER]',
         'Mozilla' => 'rv:[VER]',
         'IE' => ['IEMobile/[VER];', 'IEMobile [VER]', 'MSIE [VER];', 'rv:[VER]'],
-        'Edge' => ['Edge/[VER]', 'Edg/[VER]'],
+        'Edge' => ['Edge/[VER]', 'Edg/[VER]', 'EdgA/[VER]', 'EdgiOS/[VER]'],
         'Vivaldi' => 'Vivaldi/[VER]',
         'Coc Coc' => 'coc_coc_browser/[VER]',
     ];
@@ -200,6 +200,11 @@ class Agent extends MobileDetect
 
     public function deviceType(): string
     {
+        // Crawlers come first: Googlebot's smartphone crawler sends a phone user agent.
+        if ($this->isRobot()) {
+            return 'robot';
+        }
+
         if ($this->isDesktop()) {
             return 'desktop';
         }
@@ -210,10 +215,6 @@ class Agent extends MobileDetect
 
         if ($this->isTablet()) {
             return 'tablet';
-        }
-
-        if ($this->isRobot()) {
-            return 'robot';
         }
 
         return 'other';

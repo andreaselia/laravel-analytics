@@ -72,6 +72,8 @@ class AgentTest extends TestCase
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.29 Safari/537.36 Edg/79.0.309.18' => '79.0.309.18',
         'Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/51.0.2704.103 Safari/537.36 Vivaldi/1.2.490.43' => '1.2.490.43',
         'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/537.36 (KHTML, like Gecko) coc_coc_browser/86.0.180 Chrome/80.0.3987.180 Safari/537.36' => '86.0.180',
+        'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.2903.63' => '131.0.2903.63',
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 EdgiOS/131.0.2903.70 Mobile/15E148 Safari/604.1' => '131.0.2903.70',
     ];
 
     private $operatingSystemVersions = [
@@ -316,6 +318,18 @@ class AgentTest extends TestCase
 
         $agent->setUserAgent('Mozilla/5.0 (iPad; CPU OS 6_0 like Mac OS X) AppleWebKit/536.26 (KHTML, like Gecko) Version/6.0 Mobile/10A5355d Safari/8536.25');
         $this->assertSame('tablet', $agent->deviceType());
+    }
+
+    #[Test]
+    public function crawlers_with_a_phone_user_agent_are_robots()
+    {
+        $agent = new Agent();
+        $agent->setUserAgent('Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.73 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)');
+
+        $this->assertTrue($agent->isMobile());
+        $this->assertTrue($agent->isRobot());
+        $this->assertSame('Googlebot', $agent->robot());
+        $this->assertSame('robot', $agent->deviceType());
     }
 
     #[Test]
