@@ -8,6 +8,8 @@ Easily collect page view analytics with a beautifully simple to use dashboard.
 
 ## Installation
 
+The package supports Laravel 12 and 13 on PHP 8.2 or newer.
+
 Install the package:
 
 ```bash
@@ -34,18 +36,7 @@ Route::middleware('analytics')->group(function () {
 });
 ```
 
-Or add the page view to all middlewares/on an application level like so:
-
-```php
-// app/Http/Kernel.php
-
-protected $middleware = [
-    // ...
-    \AndreasElia\Analytics\Http\Middleware\Analytics::class,
-];
-```
-
-On Laravel 11 and later, register it in `bootstrap/app.php` instead, e.g. on the `web` middleware group:
+Or add the page view middleware to every request by registering it in `bootstrap/app.php`, e.g. on the `web` middleware group:
 
 ```php
 // bootstrap/app.php
