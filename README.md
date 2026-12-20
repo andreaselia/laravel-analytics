@@ -8,7 +8,7 @@ Easily collect page view analytics with a beautifully simple to use dashboard.
 
 ## Installation
 
-The package supports Laravel 12 and 13 on PHP 8.2 or newer.
+The package supports Laravel 12 and 13 on PHP 8.3 or newer.
 
 Install the package:
 
