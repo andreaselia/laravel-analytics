@@ -13,7 +13,7 @@ class TimezoneTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -42,7 +42,7 @@ class TimezoneTest extends TestCase
     #[Test]
     public function it_can_resolve_timezone()
     {
-        $pageView = new PageView();
+        $pageView = new PageView;
 
         $this->assertEquals('America/Los_Angeles', $pageView->getTimezone());
 

@@ -106,7 +106,7 @@ class AgentTest extends TestCase
     #[Test]
     public function languages()
     {
-        $agent = new Agent();
+        $agent = new Agent;
         $agent->setHttpHeaders([
             'HTTP_ACCEPT_LANGUAGE' => 'nl-NL,nl;q=0.8,en-US;q=0.6,en;q=0.4',
         ]);
@@ -117,7 +117,7 @@ class AgentTest extends TestCase
     #[Test]
     public function languages_sorted()
     {
-        $agent = new Agent();
+        $agent = new Agent;
         $agent->setHttpHeaders([
             'HTTP_ACCEPT_LANGUAGE' => 'en;q=0.4,en-US,nl;q=0.6',
         ]);
@@ -128,7 +128,7 @@ class AgentTest extends TestCase
     #[Test]
     public function operating_systems()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         foreach ($this->operatingSystems as $ua => $platform) {
             $agent->setUserAgent($ua);
@@ -145,7 +145,7 @@ class AgentTest extends TestCase
     #[Test]
     public function browsers()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         foreach ($this->browsers as $ua => $browser) {
             $agent->setUserAgent($ua);
@@ -162,7 +162,7 @@ class AgentTest extends TestCase
     #[Test]
     public function robots()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         foreach ($this->robots as $ua => $robot) {
             $agent->setUserAgent($ua);
@@ -174,7 +174,7 @@ class AgentTest extends TestCase
     #[Test]
     public function robot_should_return_false()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         $this->assertFalse($agent->robot());
     }
@@ -184,14 +184,14 @@ class AgentTest extends TestCase
     {
         $this->expectException(\BadMethodCallException::class);
 
-        $agent = new Agent();
+        $agent = new Agent;
         $agent->invalidMethod();
     }
 
     #[Test]
     public function mobile_devices()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         foreach ($this->mobileDevices as $ua => $device) {
             $agent->setUserAgent($ua);
@@ -209,7 +209,7 @@ class AgentTest extends TestCase
     #[Test]
     public function desktop_devices()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         foreach ($this->desktopDevices as $ua => $device) {
             $agent->setUserAgent($ua);
@@ -227,7 +227,7 @@ class AgentTest extends TestCase
     #[Test]
     public function versions()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         foreach ($this->browserVersions as $ua => $version) {
             $agent->setUserAgent($ua);
@@ -250,7 +250,7 @@ class AgentTest extends TestCase
     #[Test]
     public function is_methods()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         foreach ($this->desktops as $ua) {
             $agent->setUserAgent($ua);
@@ -299,7 +299,7 @@ class AgentTest extends TestCase
     #[Test]
     public function device_types()
     {
-        $agent = new Agent();
+        $agent = new Agent;
 
         foreach ($this->desktops as $ua) {
             $agent->setUserAgent($ua);
@@ -323,7 +323,7 @@ class AgentTest extends TestCase
     #[Test]
     public function crawlers_with_a_phone_user_agent_are_robots()
     {
-        $agent = new Agent();
+        $agent = new Agent;
         $agent->setUserAgent('Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.73 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)');
 
         $this->assertTrue($agent->isMobile());
@@ -355,7 +355,7 @@ class AgentTest extends TestCase
     #[Test]
     public function cloudfront_headers_decide_the_device()
     {
-        $agent = new Agent();
+        $agent = new Agent;
         $agent->setHttpHeaders([
             'HTTP_USER_AGENT' => 'Amazon CloudFront',
             'HTTP_CLOUDFRONT_IS_DESKTOP_VIEWER' => 'false',
