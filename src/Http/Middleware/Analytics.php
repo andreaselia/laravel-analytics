@@ -51,7 +51,7 @@ class Analytics
         }
 
         // Mobile Detect also derives the user agent from the headers, so the explicit one goes last.
-        $agent = new Agent();
+        $agent = new Agent;
         $agent->setHttpHeaders($request->server->all());
 
         if ($userAgent = $request->userAgent()) {
