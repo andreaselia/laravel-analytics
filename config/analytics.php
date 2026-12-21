@@ -1,5 +1,7 @@
 <?php
 
+use AndreasElia\Analytics\RequestSessionProvider;
+
 return [
 
     'enabled' => env('ANALYTICS_ENABLED', true),
@@ -83,7 +85,7 @@ return [
     ],
 
     'session' => [
-        'provider' => \AndreasElia\Analytics\RequestSessionProvider::class,
+        'provider' => RequestSessionProvider::class,
     ],
 
 ];

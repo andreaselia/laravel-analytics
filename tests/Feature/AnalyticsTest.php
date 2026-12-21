@@ -33,7 +33,7 @@ class AnalyticsTest extends TestCase
         $request = Request::create('/test', 'GET');
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, function ($req) {
+        (new Analytics)->handle($request, function ($req) {
             $this->assertEquals('test', $req->path());
             $this->assertEquals('GET', $req->method());
         });
@@ -52,7 +52,7 @@ class AnalyticsTest extends TestCase
         $request = Request::create('/page');
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, fn ($req) => null);
+        (new Analytics)->handle($request, fn ($req) => null);
 
         $this->assertCount(0, PageView::all());
         $this->assertDatabaseMissing('page_views', [
@@ -66,7 +66,7 @@ class AnalyticsTest extends TestCase
         $request = Request::create('/test/123', 'GET');
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, function ($req) {
+        (new Analytics)->handle($request, function ($req) {
             $this->assertEquals('test/123', $req->path());
             $this->assertEquals('GET', $req->method());
         });
@@ -84,7 +84,7 @@ class AnalyticsTest extends TestCase
         $request = Request::create('/analytics/123', 'GET');
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, fn ($req) => null);
+        (new Analytics)->handle($request, fn ($req) => null);
 
         $this->assertCount(0, PageView::all());
         $this->assertDatabaseMissing('page_views', [
@@ -99,7 +99,7 @@ class AnalyticsTest extends TestCase
         $request = Request::create('/users', 'POST');
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, fn ($req) => null);
+        (new Analytics)->handle($request, fn ($req) => null);
 
         $this->assertCount(0, PageView::all());
         $this->assertDatabaseMissing('page_views', [
@@ -116,7 +116,7 @@ class AnalyticsTest extends TestCase
         $request->headers->set('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)');
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, function ($req) {
+        (new Analytics)->handle($request, function ($req) {
             $this->assertEquals('test', $req->path());
             $this->assertEquals('GET', $req->method());
         });
@@ -137,7 +137,7 @@ class AnalyticsTest extends TestCase
         $request->headers->set('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)');
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, function ($req) {
+        (new Analytics)->handle($request, function ($req) {
             $this->assertEquals('test', $req->path());
             $this->assertEquals('GET', $req->method());
         });
@@ -156,7 +156,7 @@ class AnalyticsTest extends TestCase
         $request = Request::create('/test', 'GET', [], [], [], ['REMOTE_ADDR' => '127.0.0.2']);
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, function ($req) {
+        (new Analytics)->handle($request, function ($req) {
             $this->assertEquals('test', $req->path());
             $this->assertEquals('GET', $req->method());
         });
@@ -179,7 +179,7 @@ class AnalyticsTest extends TestCase
         ]);
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, function ($req) {
+        (new Analytics)->handle($request, function ($req) {
             $this->assertEquals('test', $req->path());
             $this->assertEquals('GET', $req->method());
         });
@@ -205,7 +205,7 @@ class AnalyticsTest extends TestCase
         ]);
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, function ($req) {
+        (new Analytics)->handle($request, function ($req) {
             $this->assertEquals('test', $req->path());
             $this->assertEquals('GET', $req->method());
         });
@@ -240,7 +240,7 @@ class AnalyticsTest extends TestCase
             'host',
         ]);
 
-        (new Analytics())->handle($request, function ($req) {
+        (new Analytics)->handle($request, function ($req) {
             $this->assertEquals('test', $req->path());
             $this->assertEquals('GET', $req->method());
         });
@@ -267,7 +267,7 @@ class AnalyticsTest extends TestCase
         ]);
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, fn ($req) => null);
+        (new Analytics)->handle($request, fn ($req) => null);
 
         $this->assertCount(1, PageView::all());
         $this->assertDatabaseHas('page_views', [
@@ -286,7 +286,7 @@ class AnalyticsTest extends TestCase
             $request = Request::create('/test', 'GET', [], [], [], ['HTTP_ACCEPT_LANGUAGE' => 'de-DE,de;q=0.9']);
             $request->setLaravelSession($this->app['session']->driver());
 
-            (new Analytics())->handle($request, fn ($req) => null);
+            (new Analytics)->handle($request, fn ($req) => null);
         } finally {
             unset($_SERVER['HTTP_ACCEPT_LANGUAGE']);
         }
@@ -305,7 +305,7 @@ class AnalyticsTest extends TestCase
         $request = Request::create('/test', 'GET');
         $request->setLaravelSession($session);
 
-        (new Analytics())->handle($request, fn ($req) => null);
+        (new Analytics)->handle($request, fn ($req) => null);
 
         $this->assertCount(1, PageView::all());
         $this->assertDatabaseHas('page_views', [
@@ -322,7 +322,7 @@ class AnalyticsTest extends TestCase
     {
         $request = Request::create('/test', 'GET');
 
-        (new Analytics())->handle($request, fn ($req) => null);
+        (new Analytics)->handle($request, fn ($req) => null);
 
         $this->assertCount(1, PageView::all());
         $this->assertDatabaseHas('page_views', [
@@ -338,7 +338,7 @@ class AnalyticsTest extends TestCase
         $request->headers->set('User-Agent', 'curl/8.0');
         $request->setLaravelSession($this->app['session']->driver());
 
-        (new Analytics())->handle($request, fn ($req) => null);
+        (new Analytics)->handle($request, fn ($req) => null);
 
         $this->assertCount(1, PageView::all());
         $this->assertDatabaseHas('page_views', [
@@ -361,6 +361,6 @@ class AnalyticsTest extends TestCase
         $request->setLaravelSession($this->app['session']->driver());
         $response = new Response('ok');
 
-        $this->assertSame($response, (new Analytics())->handle($request, fn ($req) => $response));
+        $this->assertSame($response, (new Analytics)->handle($request, fn ($req) => $response));
     }
 }
