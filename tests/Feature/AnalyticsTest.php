@@ -299,6 +299,31 @@ class AnalyticsTest extends TestCase
     }
 
     #[Test]
+    public function a_request_without_an_accept_language_header_stores_no_country()
+    {
+        // Request::create() fills in a default Accept-Language header, so clear it.
+        $request = Request::create('/test', 'GET', [], [], [], ['HTTP_ACCEPT_LANGUAGE' => '']);
+        $request->headers->remove('Accept-Language');
+        $request->setLaravelSession($this->app['session']->driver());
+
+        (new Analytics)->handle($request, fn ($req) => null);
+
+        $this->assertCount(1, PageView::all());
+        $this->assertNull(PageView::first()->country);
+    }
+
+    #[Test]
+    public function a_language_without_a_region_stores_no_country()
+    {
+        $request = Request::create('/test', 'GET', [], [], [], ['HTTP_ACCEPT_LANGUAGE' => 'en']);
+        $request->setLaravelSession($this->app['session']->driver());
+
+        (new Analytics)->handle($request, fn ($req) => null);
+
+        $this->assertNull(PageView::first()->country);
+    }
+
+    #[Test]
     public function the_session_id_is_stored_hashed()
     {
         $session = $this->app['session']->driver();

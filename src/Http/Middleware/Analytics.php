@@ -77,7 +77,7 @@ class Analytics
             'session' => $this->getSessionProvider()->get($request),
             'uri' => $uri,
             'source' => $request->headers->get('referer'),
-            'country' => $agent->languages()[0] ?? 'en-en',
+            'country' => $agent->languages()[0] ?? null,
             'browser' => $agent->browser() ?: null,
             'device' => $agent->deviceType(),
             'host' => $request->getHost(),

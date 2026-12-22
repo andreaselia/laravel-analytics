@@ -127,6 +127,22 @@ class DashboardTest extends TestCase
     }
 
     #[Test]
+    public function page_views_without_a_country_are_left_out_of_the_users_card()
+    {
+        $before = $this->get('analytics')->viewData('users');
+
+        PageViewFactory::new()->create(['country' => null]);
+        PageViewFactory::new()->create(['country' => '']);
+        PageViewFactory::new()->create(['country' => 'en']);
+        PageViewFactory::new()->create(['country' => 'en-en']);
+
+        $users = $this->get('analytics')->viewData('users');
+
+        $this->assertTrue($users->every(fn ($row) => $row->country !== null && $row->country !== ''));
+        $this->assertEquals($before->pluck('users', 'country'), $users->pluck('users', 'country'));
+    }
+
+    #[Test]
     public function page_views_without_a_session_are_not_counted_as_unique_users()
     {
         PageViewFactory::new()->count(2)->create([

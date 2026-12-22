@@ -106,6 +106,7 @@ class HomeController extends Controller
     {
         return PageView::query()
             ->scopes($this->scopes)
+            ->whereNotNull('country')
             ->select('country', DB::raw('count(*) as users'))
             ->groupBy('country')
             ->orderBy('users', 'desc')
