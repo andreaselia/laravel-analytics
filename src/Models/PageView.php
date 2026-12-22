@@ -40,7 +40,27 @@ class PageView extends Model
 
     public function setCountryAttribute($value): void
     {
-        $this->attributes['country'] = \Locale::getDisplayRegion($value, 'en');
+        $this->attributes['country'] = $this->countryFromLocale($value);
+    }
+
+    /**
+     * Name the region of a locale such as "en-GB", or null when it has none.
+     * An empty locale would make ICU fall back to the server's default locale,
+     * and an unknown region comes back as its own code, so both become null.
+     */
+    protected function countryFromLocale(mixed $locale): ?string
+    {
+        if (! is_string($locale) || trim($locale) === '') {
+            return null;
+        }
+
+        $region = \Locale::getDisplayRegion($locale, 'en');
+
+        if ($region === '' || strtoupper($region) === strtoupper((string) \Locale::getRegion($locale))) {
+            return null;
+        }
+
+        return $region;
     }
 
     public function getTypeAttribute($value): string
